@@ -107,7 +107,7 @@ def pytest_parallel_shard_worker(shard: Shard, num_workers: int) -> int | None:
     return None
 ```
 
-A complete example combining all three hooks lives in `conftest.py` at your project root; each hook is independent and optional.
+Each hook is independent and optional.
 
 Worker lifecycle hooks remain separate from scheduling:
 
