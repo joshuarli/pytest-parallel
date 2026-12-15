@@ -3,9 +3,9 @@ Next: 22
 ### PAR-17 · P2 · Passing tests are reported as worker errors
 
 - **Area:** result reporting
-- **Where:** pytest_parallel worker report forwarding
-- **Problem:** Passing tests are reported as `ERROR at setup` with `worker N failure (exit code 0)`, while the worker output shows them passing; unittest subTest tests also log `duplicate 'call' report for '<nodeid>'`. Reproduced with joshuarli-pytest-parallel 0.4.0 (laputa-systems/stuff .venv, Python 3.15.2, macOS arm64): `uv run --group dev pytest -q deploy/openorange/tests` on stuff b632aba9 reported 139 passed, 2 skipped and 13 errors with no traceback or assertion, about one error per worker, and the errors included plain pytest functions such as test_lease.py::test_observe_cli_reads_identity_without_a_mutation_bound as well as subTest tests; `pytest -p no:parallel` on the same tree gives 163 passed, 2 skipped. A green suite cannot be told from a red one without rerunning serially.
-- **Recommendation:** Reproduce with a worker count below the test count and with one passing unittest subTest; make each worker's final report and subtest call reports aggregate into one outcome per item; add a regression test asserting the exact pass, fail and error counts for a passing plain test, a passing subTest test and a failing test.
+- **Where:** src/pytest_parallel/coordinator.py:_monitor, _reconcile_worker
+- **Problem:** On laputa-systems/stuff b632aba9 with joshuarli-pytest-parallel 0.4.0, Python 3.15.2 and macOS arm64, `uv run --group dev pytest -q deploy/openorange/tests` reported 139 passed, 2 skipped and 13 errors, about one error per worker. Plain tests such as `test_lease.py::test_observe_cli_reads_identity_without_a_mutation_bound` showed `ERROR at setup` with `worker N failure (exit code 0)` and no traceback. The serial run with `-p no:parallel` reported 163 passed and 2 skipped. PR #39 fixed duplicate call reports from native subtests. The plain-test failure reported in PR #45 remains unverified on current main.
+- **Recommendation:** Reproduce the plain-test failure on current main with fewer workers than tests. Capture each affected worker's final JSONL events and reconciled outcome, then add a regression test for the exact pass, fail and error counts across uneven worker assignments.
 - **Fix with:** root-cause
 - **Effort:** S
 
@@ -21,9 +21,9 @@ Next: 22
 ### PAR-16 · P3 · Strengthen benchmark preflight and result provenance
 
 - **Area:** benchmark operability
-- **Where:** benchmarks/bench.py
-- **Problem:** The entrypoint checks imports and host tool availability but does not verify disk capacity, leftover processes, tool versions or package artifact identity; host diagnostics are not retained in the summary.
-- **Recommendation:** Add selected-workload prerequisite and process checks, preserve readiness diagnostics and exact tool and artifact identity, and test failures before workload execution.
+- **Where:** benchmarks/bench.py; benchmarks/test_bench.py
+- **Problem:** The entrypoint checks imports and `perf-gate-ready` availability, and records a timing verdict per workload. The summary discards the readiness commands' exit codes and output and omits exact tool versions and package artifact identity. Disk capacity and leftover processes are unchecked.
+- **Recommendation:** Add selected-workload prerequisite and process checks, and retain readiness diagnostics and exact tool and artifact identity. Extend the existing missing-tool test to cover the new preflight failures before workload execution.
 - **Fix with:** bench-pyramid
 - **Effort:** M
 
@@ -31,7 +31,7 @@ Next: 22
 
 - **Area:** worker lifecycle
 - **Where:** src/pytest_parallel/coordinator.py:_monitor, _trigger_global_stop, _terminate_live_workers; tests/test_p0_correctness.py
-- **Problem:** The stop and drain tests leave monitor mutations and wider worker lifecycle decisions unclassified, so important shutdown regressions may escape detection.
+- **Problem:** Existing tests cover both pytest stop conditions, worker exit during the drain, deadline escalation and final event replay. PR #42 caught 111 of 162 mutations in the three coordinator functions after simplifying the stop state. The remaining monitor cases and wider lifecycle decisions still need review for shutdown regressions.
 - **Recommendation:** Review surviving mutations and exercise reachable stop, drain, supervision and cleanup behavior; classify equivalent cases and cover observable gaps.
 - **Fix with:** test-audit
 - **Effort:** M
@@ -40,17 +40,17 @@ Next: 22
 
 - **Area:** test quality
 - **Where:** scripts/mutants_scheduling.py; src/pytest_parallel/coordinator.py; src/pytest_parallel/worker.py; src/pytest_parallel/network.py
-- **Problem:** Mutation checks cover selected scheduling decisions only; the whole-change selector remains an incomplete draft and network mutation observations lacked instrumented-source activation and timeout confirmation.
-- **Recommendation:** Develop and qualify a bounded serial mutation workflow covering changed and protected regions, verify instrumented-source activation, classify surviving and timed-out cases, and exercise deletion, uncovered decision, mixed-change and documentation-only controls.
+- **Problem:** The repository ships a bounded scheduling mutation target. Other components have historical trials. The whole-change selector in PR #32 closed unmerged after an aggregate attempt exhausted its budget during the coordinator shard. The network trial lacked instrumented-source activation and timeout confirmation.
+- **Recommendation:** Develop and qualify a bounded serial workflow covering changed and protected regions. Verify instrumented-source activation and classify survivors and timeouts. Recheck the deletion, uncovered-branch and documentation-only controls from PR #32 and finish its pending mixed-change execution control.
 - **Fix with:** test-audit
 - **Effort:** L
 
 ### PAR-20 · P4 · Qualify worker coverage on other platforms
 
 - **Area:** coverage
-- **Where:** tests/test_coverage.py; Makefile:coverage
-- **Problem:** Worker coverage data checks were qualified on macOS; Linux and other plugin combinations remain unverified, and the guard depends on coverage data filename layout.
-- **Recommendation:** Exercise the installed-wheel worker and branch oracle and raw data checks on Linux and relevant supported plugin combinations; document any limitations.
+- **Where:** tests/test_coverage.py; Makefile:coverage; .github/workflows/ci.yml
+- **Problem:** The installed-wheel worker and branch oracle runs in the standard Linux and macOS CI test matrix. The separate raw worker-data check in `make coverage` was qualified on macOS and depends on coverage.py's data filename layout. Its Linux behavior and relevant supported plugin combinations remain unverified.
+- **Recommendation:** Run `make coverage` on Linux and exercise relevant supported plugin combinations. Verify raw worker data before combining it and document any limitations.
 - **Fix with:** test-audit
 - **Effort:** M
 
