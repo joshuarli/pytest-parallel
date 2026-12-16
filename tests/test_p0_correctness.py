@@ -76,6 +76,31 @@ def test_worker_replays_unittest_subtest_reports(tmp_path: Path, failure: bool) 
     assert all(reports[index][2] is None for index in (0, 3, 4))
 
 
+def test_exact_counts_across_uneven_worker_assignments(tmp_path: Path) -> None:
+    (tmp_path / "test_a.py").write_text(
+        "import unittest\n"
+        "class TestSubtests(unittest.TestCase):\n"
+        "    def test_passing_subtests(self):\n"
+        "        for case in ('first', 'second'):\n"
+        "            with self.subTest(case=case):\n"
+        "                self.assertTrue(True)\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "test_b.py").write_text("def test_failing():\n    assert False\n", encoding="utf-8")
+    (tmp_path / "test_c.py").write_text("def test_passing_plain():\n    assert True\n", encoding="utf-8")
+
+    result = _run_pytest([str(tmp_path), "-j", "2", "-q"], cwd=tmp_path)
+
+    assert result.returncode == int(pytest.ExitCode.TESTS_FAILED), result.stdout
+    assert "worker 0: 2 tests (2 files)" in result.stdout, result.stdout
+    assert "worker 1: 1 tests (1 files)" in result.stdout, result.stdout
+    summary = result.stdout.strip().splitlines()[-1]
+    assert "1 failed, 2 passed, 2 subtests passed" in summary, result.stdout
+    assert "error" not in summary.lower(), result.stdout
+    assert "worker 0 failure" not in result.stdout, result.stdout
+    assert "worker 1 failure" not in result.stdout, result.stdout
+
+
 def test_worker_replays_a_subtest_before_reporting_a_crash(tmp_path: Path) -> None:
     test_file = tmp_path / "test_subtest_crash.py"
     test_file.write_text(

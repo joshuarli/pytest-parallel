@@ -1,13 +1,5 @@
 Prefix: PAR
 Next: 22
-### PAR-17 · P2 · Passing tests are reported as worker errors
-
-- **Area:** result reporting
-- **Where:** src/pytest_parallel/coordinator.py:_monitor, _reconcile_worker
-- **Problem:** On laputa-systems/stuff b632aba9 with joshuarli-pytest-parallel 0.4.0, Python 3.15.2 and macOS arm64, `uv run --group dev pytest -q deploy/openorange/tests` reported 139 passed, 2 skipped and 13 errors, about one error per worker. Plain tests such as `test_lease.py::test_observe_cli_reads_identity_without_a_mutation_bound` showed `ERROR at setup` with `worker N failure (exit code 0)` and no traceback. The serial run with `-p no:parallel` reported 163 passed and 2 skipped. PR #39 fixed duplicate call reports from native subtests. The plain-test failure reported in PR #45 remains unverified on current main.
-- **Recommendation:** Reproduce the plain-test failure on current main with fewer workers than tests. Capture each affected worker's final JSONL events and reconciled outcome, then add a regression test for the exact pass, fail and error counts across uneven worker assignments.
-- **Fix with:** root-cause
-- **Effort:** S
 
 ### PAR-15 · P3 · Benchmark representative suites and resource costs
 
