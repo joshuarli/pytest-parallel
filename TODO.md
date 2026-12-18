@@ -1,5 +1,5 @@
 Prefix: PAR
-Next: 22
+Next: 23
 
 ### PAR-15 · P3 · Benchmark representative suites and resource costs
 
@@ -36,6 +36,15 @@ Next: 22
 - **Recommendation:** Develop and qualify a bounded serial workflow covering changed and protected regions. Verify instrumented-source activation and classify survivors and timeouts. Recheck the deletion, uncovered-branch and documentation-only controls from PR #32 and finish its pending mixed-change execution control.
 - **Fix with:** test-audit
 - **Effort:** L
+
+### PAR-22 · P3 · Balance by recorded durations and shard across CI jobs
+
+- **Area:** Scheduling
+- **Where:** --parallel-balance=count, pytest_parallel_file_weight, --parallel-plan
+- **Problem:** The fleet CI target (laputa-systems/stuff roadmap, CI optimization, 2026-12-18) asks for test shards balanced by measured duration, and for Python to shard through pytest-parallel instead of pytest-xdist. Today `count` weights a file by its test count unless each repository writes a `pytest_parallel_file_weight` hook, and the plan covers the workers of one process only: there is no way to split a suite across CI jobs with the same plan, so a repository that needs job shards has no owned path.
+- **Recommendation:** Add a duration source for weights (for example a JSON durations file written by a previous run, with test count as the fallback for unknown files) and a job-level partition (`--shard=I/N`) that applies the same largest-first plan across jobs, then the worker plan inside each job. Acceptance: `--parallel-plan=json` reports per-shard weight and imbalance; a test proves the union of `--shard=1/N`..`N/N` collects every item exactly once, including a newly added file with no recorded duration; a failure in any shard exits nonzero.
+- **Fix with:** none
+- **Effort:** M
 
 ### PAR-20 · P4 · Qualify worker coverage on other platforms
 
