@@ -34,9 +34,9 @@ module-name = "pytest_parallel"
 [dependency-groups]
 dev = [
     "coverage==7.17.3",
-    "ruff==0.17.4",
-    "ty==0.0.101",
-    "uv==0.13.7",
+    "ruff==0.17.5",
+    "ty==0.0.104",
+    "uv==0.13.8",
 ]
 
 [tool.ty.environment]
