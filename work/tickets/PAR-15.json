@@ -1,0 +1,16 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/pytest-parallel",
+    "id": "PAR-15"
+  },
+  "title": "Benchmark representative suites and resource costs",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The synthetic CPU-trivial suites measure wall time only and do not represent real test workloads, aggregate process memory or CPU, attribution, tail latency, or a paired regression budget.",
+  "recommendation": "Add a reproducible representative suite with completed-work and correctness oracles; measure process-tree resources and document profiling and paired host-gated comparisons.",
+  "scope": [
+    "benchmarks/run_benchmarks.py"
+  ]
+}

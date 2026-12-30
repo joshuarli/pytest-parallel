@@ -1,0 +1,17 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/pytest-parallel",
+    "id": "PAR-20"
+  },
+  "title": "Qualify worker coverage on other platforms",
+  "priority": "P4",
+  "state": "open",
+  "problem": "The installed-wheel worker and branch oracle runs in the standard Linux and macOS CI test matrix. The separate raw worker-data check in `make coverage` was qualified on macOS and depends on coverage.py's data filename layout. Its Linux behavior and relevant supported plugin combinations remain unverified. Where: tests/test_coverage.py; Makefile:coverage; .github/workflows/ci.yml.",
+  "recommendation": "Run `make coverage` on Linux and exercise relevant supported plugin combinations. Verify raw worker data before combining it and document any limitations.",
+  "scope": [
+    "tests/test_coverage.py",
+    ".github/workflows/ci.yml"
+  ]
+}

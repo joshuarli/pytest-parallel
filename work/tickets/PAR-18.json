@@ -1,0 +1,16 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/pytest-parallel",
+    "id": "PAR-18"
+  },
+  "title": "Qualify worker stop and lifecycle coverage",
+  "priority": "P3",
+  "state": "open",
+  "problem": "Existing tests cover both pytest stop conditions, worker exit during the drain, deadline escalation and final event replay. PR #42 caught 111 of 162 mutations in the three coordinator functions after simplifying the stop state. The remaining monitor cases and wider lifecycle decisions still need review for shutdown regressions. Where: src/pytest_parallel/coordinator.py:_monitor, _trigger_global_stop, _terminate_live_workers; tests/test_p0_correctness.py.",
+  "recommendation": "Review surviving mutations and exercise reachable stop, drain, supervision and cleanup behavior; classify equivalent cases and cover observable gaps.",
+  "scope": [
+    "tests/test_p0_correctness.py"
+  ]
+}
