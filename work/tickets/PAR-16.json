@@ -1,0 +1,17 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/pytest-parallel",
+    "id": "PAR-16"
+  },
+  "title": "Strengthen benchmark preflight and result provenance",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The entrypoint checks imports and `perf-gate-ready` availability, and records a timing verdict per workload. The summary discards the readiness commands' exit codes and output and omits exact tool versions and package artifact identity. Disk capacity and leftover processes are unchecked.",
+  "recommendation": "Add selected-workload prerequisite and process checks, and retain readiness diagnostics and exact tool and artifact identity. Extend the existing missing-tool test to cover the new preflight failures before workload execution.",
+  "scope": [
+    "benchmarks/bench.py",
+    "benchmarks/test_bench.py"
+  ]
+}

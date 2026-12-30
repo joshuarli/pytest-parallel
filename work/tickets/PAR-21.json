@@ -1,0 +1,16 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/pytest-parallel",
+    "id": "PAR-21"
+  },
+  "title": "Review typing escapes in correctness tests",
+  "priority": "P4",
+  "state": "open",
+  "problem": "The soundness of typing escapes added in correctness tests has not been reviewed individually, so unsafe assumptions may be hidden from the type checker.",
+  "recommendation": "Audit each relevant cast, Any annotation and suppression against its runtime contract and narrow or justify it where needed.",
+  "scope": [
+    "tests/test_p0_correctness.py"
+  ]
+}

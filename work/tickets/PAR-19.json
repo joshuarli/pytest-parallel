@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/pytest-parallel",
+    "id": "PAR-19"
+  },
+  "title": "Qualify mutation coverage for changed behavior",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The repository ships a bounded scheduling mutation target. Other components have historical trials. The whole-change selector in PR #32 closed unmerged after an aggregate attempt exhausted its budget during the coordinator shard. The network trial lacked instrumented-source activation and timeout confirmation.",
+  "recommendation": "Develop and qualify a bounded serial workflow covering changed and protected regions. Verify instrumented-source activation and classify survivors and timeouts. Recheck the deletion, uncovered-branch and documentation-only controls from PR #32 and finish its pending mixed-change execution control.",
+  "scope": [
+    "scripts/mutants_scheduling.py",
+    "src/pytest_parallel/coordinator.py",
+    "src/pytest_parallel/worker.py",
+    "src/pytest_parallel/network.py"
+  ]
+}
